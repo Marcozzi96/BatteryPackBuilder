@@ -20,6 +20,8 @@ public class BatteryBalancer {
 	private static int parallelCount = 3; // Numero di celle in parallelo
 
 	private static Double mediaParallelo;
+	
+	private static Boolean calcoloCombinatorio = true;
 
 	public static void main(String[] args) { //test commit
 		// tempo di esecuzione
@@ -139,15 +141,18 @@ public class BatteryBalancer {
 		System.out.println();
 
 		// Ottimizza ulteriormente il bilanciamento (facoltativo)
-//		optimizeBalance(series);
-//		printPack(series);
-//		System.out.println("Scarto massimo del pacco: " + calcolaScartoMassimoPacco(series));
-//		totParallelCapacity = series.stream()
-//				.map(x->x.stream().collect(Collectors.summingDouble(y->y.getCapacity())))
-//				.collect(Collectors.summingDouble(x->x));
-//		
-//		System.out.println("Capacita con tutti i paralleli in parallelo: " + totParallelCapacity);
-//		System.out.println();
+		if(calcoloCombinatorio) {
+			optimizeBalance(series);
+			printPack(series);
+			System.out.println("Scarto massimo del pacco: " + calcolaScartoMassimoPacco(series));
+			totParallelCapacity = series.stream()
+					.map(x -> x.stream().collect(Collectors.summingDouble(y -> y.getCapacity())))
+					.collect(Collectors.summingDouble(x -> x));
+
+			System.out.println("Capacita con tutti i paralleli in parallelo: " + totParallelCapacity);
+			System.out.println();
+		}
+		
 		return series;
 	}
 
@@ -266,11 +271,20 @@ public class BatteryBalancer {
 	 * @return Lo score, con valori più bassi che indicano un miglior bilanciamento.
 	 */
 	private static double calculateBalanceScore(List<List<Cell>> series) {
-		double[] capacities = series.stream().mapToDouble(s -> s.stream().mapToDouble(c -> c.getCapacity()).sum())
-				.toArray();
+		List<Double> listaCapacita = series.stream().map(x->{
+			return x.stream().map(y->y.getCapacity()).collect(Collectors.summingDouble(z->z));
+		}).sorted().toList();
+   
 
-		double average = Arrays.stream(capacities).average().orElse(0);
-
-		return Arrays.stream(capacities).map(cap -> Math.abs(cap - average)).sum();
+//		ritorno il piu grande meno il piu piccolo
+		return listaCapacita.get(listaCapacita.size() - 1) - listaCapacita.get(0);
+		
+		
+//		double[] capacities = series.stream().mapToDouble(s -> s.stream().mapToDouble(c -> c.getCapacity()).sum())
+//				.toArray();
+//
+//		double average = Arrays.stream(capacities).average().orElse(0);
+//
+//		return Arrays.stream(capacities).map(cap -> Math.abs(cap - average)).sum();
 	}
 }
