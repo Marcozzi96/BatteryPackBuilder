@@ -96,39 +96,15 @@ public class Serie {
 						}
 					}
 					
-//					for (Cell c1: new Vector<>(p1.getCells())) {
-//						for(Cell c2: new Vector<>(p2.getCells())) {
-//							//Provo a scambiare le celle
-//							double diffBefore = Math.abs(p1.getCapacity() - p2.getCapacity());
-//							
-//							if(!p1.removeCell(c1)) System.err.println("Non sono riuscito a rimuovere da p1");
-//							if(!p2.removeCell(c2)) System.err.println("Non sono riuscito a rimuovere da p2");
-//							
-//							p1.addCell(c2);
-//							p2.addCell(c1);
-//							
-//							double diffAfter = Math.abs(p1.getCapacity() - p2.getCapacity());
-//							
-//							// Se il nuovo stato non è migliore, annulla lo scambio
-//							if (diffAfter >= diffBefore) {
-//								p1.removeCell(c2);
-//								p2.removeCell(c1);
-//								
-//								p1.addCell(c1);
-//								p2.addCell(c2);
-//							} else {
-//								improved = true;
-////								this.printParalleli();
-////								System.out.println("Max diff tra paralleli: " + this.getMaxDiffParalleli());
-//							}
-//							
-//						}
-//					}
-					
-					
 				}
 			}
 
 		}
+	}
+
+	public int getQtaCells() {
+		
+		return this.paralleli.stream().collect(Collectors.summingInt(x->x.getQtaCells()));
+		
 	}
 }

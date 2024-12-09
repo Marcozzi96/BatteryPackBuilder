@@ -51,5 +51,9 @@ public class Parallelo extends Cell {
 	public Cell getCell(int index) {
 		return this.cells.get(index);
 	}
+	
+	public int getQtaCells() {
+		return this.cells.size();
+	}
 
 }

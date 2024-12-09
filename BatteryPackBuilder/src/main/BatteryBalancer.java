@@ -72,6 +72,8 @@ public class BatteryBalancer {
 		timeElapsed = endTime - startTime;
 
 		System.out.println("Execution time in milliseconds: " + timeElapsed / 1000000);
+		
+		System.out.println("Batterie utilizzate: " + serie.getQtaCells());
 
 	}
 
