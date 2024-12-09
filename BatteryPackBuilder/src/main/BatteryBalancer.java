@@ -23,19 +23,11 @@ public class BatteryBalancer {
 
 	public static void main(String[] args) {
 		// tempo di esecuzione
-		
 
 		// Esempio di input: lista di celle
 		List<Cell> cells = Arrays.asList(new Cell(10000, 15), new Cell(3050, 16), new Cell(3100, 14),
-				new Cell(3003, 15), // ...
-				new Cell(3080, 30), 
-				new Cell(4055, 16), 
-				new Cell(3106, 14), 
-				new Cell(3011, 15), 
-				new Cell(3016, 15),
-				new Cell(3050, 16), 
-				new Cell(3500, 14), 
-				new Cell(3200, 15));
+				new Cell(3003, 15), new Cell(3080, 30), new Cell(4055, 16), new Cell(3106, 14), new Cell(3011, 15),
+				new Cell(3016, 15), new Cell(3050, 16), new Cell(3500, 14), new Cell(3200, 15));
 
 		for (int i = 0; i < cells.size(); i++)
 			cells.get(i).setId(i + 1);
@@ -67,18 +59,18 @@ public class BatteryBalancer {
 		serie.printParalleli();
 		System.out.println("Max diff tra paralleli: " + serie.getMaxDiffParalleli());
 		System.out.println("Capacita con tutti i paralleli in parallelo: " + serie.getTotParallelCapacity());
-		
-		//Ottimizzazione per metodo Agostini
+
+		// Ottimizzazione per metodo Agostini
 		serie.localSearch();
 		serie.printParalleli();
 		System.out.println("Max diff tra paralleli: " + serie.getMaxDiffParalleli());
 		System.out.println("Capacita con tutti i paralleli in parallelo: " + serie.getTotParallelCapacity());
-		
+
 		endTime = System.nanoTime();
 		timeElapsed = endTime - startTime;
 
 		System.out.println("Execution time in milliseconds: " + timeElapsed / 1000000);
-		
+
 	}
 
 	private static Double calcolaMediaParallelo(List<Cell> cells, int p) {
@@ -140,9 +132,9 @@ public class BatteryBalancer {
 		printPack(series);
 		System.out.println("Scarto massimo del pacco: " + calcolaScartoMassimoPacco(series));
 		Double totParallelCapacity = series.stream()
-			.map(x->x.stream().collect(Collectors.summingDouble(y->y.getCapacity())))
-			.collect(Collectors.summingDouble(x->x));
-	
+				.map(x -> x.stream().collect(Collectors.summingDouble(y -> y.getCapacity())))
+				.collect(Collectors.summingDouble(x -> x));
+
 		System.out.println("Capacita con tutti i paralleli in parallelo: " + totParallelCapacity);
 		System.out.println();
 
