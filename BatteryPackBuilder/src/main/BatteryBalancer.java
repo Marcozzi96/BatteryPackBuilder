@@ -21,7 +21,7 @@ public class BatteryBalancer {
 
 	private static Double mediaParallelo;
 
-	public static void main(String[] args) {
+	public static void main(String[] args) { //test commit
 		// tempo di esecuzione
 
 		// Esempio di input: lista di celle
