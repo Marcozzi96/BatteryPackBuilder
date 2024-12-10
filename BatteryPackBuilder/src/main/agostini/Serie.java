@@ -45,8 +45,7 @@ public class Serie {
 	}
 
 	public void printParalleli() {
-		System.out.println();
-		System.out.println("Pacco calcolato metodo Agostini: ");
+		
 		for (Parallelo parallelo : paralleli)
 			parallelo.printCells();
 		System.out.println();

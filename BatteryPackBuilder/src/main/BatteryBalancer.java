@@ -23,14 +23,25 @@ public class BatteryBalancer {
 	
 	private static Boolean calcoloCombinatorio = true;
 
-	public static void main(String[] args) { //test commit
-		// tempo di esecuzione
+	public static void main(String[] args) {
 
 		// Esempio di input: lista di celle
-		List<Cell> cells = Arrays.asList(new Cell(10000, 15), new Cell(3050, 16), new Cell(3100, 14),
-				new Cell(3003, 15), new Cell(3080, 30), new Cell(4055, 16), new Cell(3106, 14), new Cell(3011, 15),
-				new Cell(3016, 15), new Cell(3050, 16), new Cell(3500, 14), new Cell(3200, 15));
-
+		List<Cell> cells = Arrays.asList(
+				new Cell(10000, 15), 
+				new Cell(3050, 16), 
+				new Cell(3100, 14),
+				new Cell(3003, 15), 
+				new Cell(3080, 30), 
+				new Cell(4055, 16), 
+				new Cell(3106, 14), 
+				new Cell(3011, 15),
+				new Cell(3016, 15), 
+				new Cell(3050, 16), 
+				new Cell(3500, 14), 
+				new Cell(3500, 14), 
+				new Cell(3500, 14)
+				);
+		System.out.println("Batterie inserite: " + cells.size());
 		for (int i = 0; i < cells.size(); i++)
 			cells.get(i).setId(i + 1);
 
@@ -57,13 +68,17 @@ public class BatteryBalancer {
 
 		for (Cell cell : cells)
 			serie.addCell(cell);
-
+		
+		System.out.println();
+		System.out.println("Pacco calcolato metodo Agostini: ");
 		serie.printParalleli();
 		System.out.println("Max diff tra paralleli: " + serie.getMaxDiffParalleli());
 		System.out.println("Capacita con tutti i paralleli in parallelo: " + serie.getTotParallelCapacity());
 
 		// Ottimizzazione per metodo Agostini
 		serie.localSearch();
+		System.out.println();
+		System.out.println("Ottimizzazione metodo Agostini: ");
 		serie.printParalleli();
 		System.out.println("Max diff tra paralleli: " + serie.getMaxDiffParalleli());
 		System.out.println("Capacita con tutti i paralleli in parallelo: " + serie.getTotParallelCapacity());
@@ -133,14 +148,14 @@ public class BatteryBalancer {
 			series.get(i % seriesCount).add(cells.get(i));
 		}
 
-		printPack(series);
-		System.out.println("Scarto massimo del pacco: " + calcolaScartoMassimoPacco(series));
+//		printPack(series);
+//		System.out.println("Scarto massimo del pacco: " + calcolaScartoMassimoPacco(series));
 		Double totParallelCapacity = series.stream()
 				.map(x -> x.stream().collect(Collectors.summingDouble(y -> y.getCapacity())))
 				.collect(Collectors.summingDouble(x -> x));
-
-		System.out.println("Capacita con tutti i paralleli in parallelo: " + totParallelCapacity);
-		System.out.println();
+//
+//		System.out.println("Capacita con tutti i paralleli in parallelo: " + totParallelCapacity);
+//		System.out.println();
 
 		// Ottimizza ulteriormente il bilanciamento (facoltativo)
 		if(calcoloCombinatorio) {
