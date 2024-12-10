@@ -16,8 +16,8 @@ public class BatteryBalancer {
 
 	private static Double tollerance = 100.0;
 
-	private static int seriesCount = 4; // Numero di celle in serie
-	private static int parallelCount = 3; // Numero di celle in parallelo
+	private static int seriesCount = 5; // Numero di celle in serie
+	private static int parallelCount = 2; // Numero di celle in parallelo
 
 	private static Double mediaParallelo;
 	
@@ -36,10 +36,7 @@ public class BatteryBalancer {
 				new Cell(3106, 14), 
 				new Cell(3011, 15),
 				new Cell(3016, 15), 
-				new Cell(3050, 16), 
-				new Cell(3500, 14), 
-				new Cell(3500, 14), 
-				new Cell(3500, 14)
+				new Cell(3050, 16)
 				);
 		System.out.println("Batterie inserite: " + cells.size());
 		for (int i = 0; i < cells.size(); i++)
@@ -63,7 +60,7 @@ public class BatteryBalancer {
 		startTime = System.nanoTime();
 
 		// metodo Agostini
-		Serie serie = new Serie(parallelCount);
+		Serie serie = new Serie(seriesCount);
 		cells = cells.stream().sorted(Comparator.comparingDouble(x -> -x.getCapacity())).toList();
 
 		for (Cell cell : cells)

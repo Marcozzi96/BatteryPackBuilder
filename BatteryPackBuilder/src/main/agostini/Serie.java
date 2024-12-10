@@ -11,7 +11,7 @@ public class Serie {
 
 	public Serie(Integer nParalleli) {
 		paralleli = new Vector<Parallelo>(nParalleli);
-		for (int i = 0; i <= nParalleli; i++)
+		for (int i = 0; i < nParalleli; i++)
 			paralleli.add(new Parallelo((1 + i) * 1000));
 	}
 
