@@ -4,6 +4,7 @@ public class Cell {
 	protected double capacity; // Capacità in mAh
 	protected double resistance; // Resistenza interna in mOhm
 	protected int id;
+    protected double mismatchFromAvg = 0.0;
 
 	public Cell(double capacity, double resistance, int id) {
 		this.capacity = capacity;
@@ -45,5 +46,12 @@ public class Cell {
 	public void setId(int id) {
 		if (this.id == 0)
 			this.id = id;
+	}
+
+	public void setDeviation(double mismatch) {
+		mismatchFromAvg = mismatch;
+	}
+	public double getDeviation () {
+		return mismatchFromAvg;
 	}
 }

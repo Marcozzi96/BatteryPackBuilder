@@ -5,7 +5,8 @@ import java.util.Vector;
 
 public class Parallelo extends Cell {
 	private Vector<Cell> cells;
-
+	private Double packScore = null;
+	
 	public Parallelo(int id) {
 		super(0, 0, id);
 		this.cells = new Vector<Cell>();
@@ -15,6 +16,16 @@ public class Parallelo extends Cell {
 
 		this.cells.add(cell);
 		this.capacity += cell.getCapacity();
+	}
+	public void addCell(Cell cell, Boolean giorgio) {
+
+		this.cells.add(cell);
+		this.capacity += cell.getCapacity();
+		if (this.packScore == null ) {
+			this.packScore = cell.getDeviation();
+		}else {
+			this.packScore += cell.getDeviation();
+		}
 	}
 
 	public boolean removeCell(int id) {
@@ -55,5 +66,15 @@ public class Parallelo extends Cell {
 	public int getQtaCells() {
 		return this.cells.size();
 	}
+
+
+	public Double getPackScore() {
+		return packScore;
+	}
+
+	public void setPackScore(Double packScore) {
+		this.packScore = packScore;
+	}
+	
 
 }

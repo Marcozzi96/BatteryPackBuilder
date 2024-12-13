@@ -20,23 +20,23 @@ public class BatteryBalancer {
 	private static int parallelCount = 2; // Numero di celle in parallelo
 
 	private static Double mediaParallelo;
-	
+
 	private static Boolean calcoloCombinatorio = true;
 
 	public static void main(String[] args) {
 
 		// Esempio di input: lista di celle
 		List<Cell> cells = Arrays.asList(
-				new Cell(10000, 15), 
-				new Cell(3050, 16), 
+				new Cell(2500, 15), 
+				new Cell(1555, 16), 
 				new Cell(3100, 14),
-				new Cell(3003, 15), 
-				new Cell(3080, 30), 
+				new Cell(3030, 15), 
+				new Cell(4080, 30), 
 				new Cell(4055, 16), 
-				new Cell(3106, 14), 
+				new Cell(3030, 14), 
 				new Cell(3011, 15),
-				new Cell(3016, 15), 
-				new Cell(3050, 16)
+				new Cell(1000, 15), 
+				new Cell(2000, 16)
 				);
 		System.out.println("Batterie inserite: " + cells.size());
 		for (int i = 0; i < cells.size(); i++)
@@ -65,7 +65,7 @@ public class BatteryBalancer {
 
 		for (Cell cell : cells)
 			serie.addCell(cell);
-		
+
 		System.out.println();
 		System.out.println("Pacco calcolato metodo Agostini: ");
 		serie.printParalleli();
@@ -73,20 +73,118 @@ public class BatteryBalancer {
 		System.out.println("Capacita con tutti i paralleli in parallelo: " + serie.getTotParallelCapacity());
 
 		// Ottimizzazione per metodo Agostini
+		
 		serie.localSearch();
 		System.out.println();
 		System.out.println("Ottimizzazione metodo Agostini: ");
 		serie.printParalleli();
 		System.out.println("Max diff tra paralleli: " + serie.getMaxDiffParalleli());
 		System.out.println("Capacita con tutti i paralleli in parallelo: " + serie.getTotParallelCapacity());
+		
+		serie.localSearch(true);
+		serie.printParalleli();
+		System.out.println("Max diff tra paralleli: " + serie.getMaxDiffParalleli());
 
 		endTime = System.nanoTime();
 		timeElapsed = endTime - startTime;
 
 		System.out.println("Execution time in milliseconds: " + timeElapsed / 1000000);
-		
+
 		System.out.println("Batterie utilizzate: " + serie.getQtaCells());
 
+		// metodo Giorgio
+		Double mediaCelle = calcolaMediaCella(cells);
+		Serie serieGiorgio = new Serie(seriesCount);
+		for (int i = 0; i < cells.size(); i++)
+			cells.get(i).setDeviation(cells.get(i).getCapacity() - mediaCelle);// calculate deviation from avg and sort
+																				// it
+		cells = cells.stream().sorted(Comparator.comparingDouble(x -> -(x.getDeviation())))
+				.collect(Collectors.toList());
+
+		for (int i = 0; i < parallelCount; i++) {
+			for (int j = 0; j < seriesCount; j++) {
+				int packIndex = j;
+				if (serieGiorgio.getParallelo(packIndex).getPackScore() == null) {// no cell are present in the pack add
+																					// the first one
+					// if (packIndex % 2 == 0) {//create some randomness in the pack
+					serieGiorgio.getParallelo(packIndex).addCell(cells.get(0), true);
+					// }else {
+					// serieGiorgio.getParallelo(packIndex).addCell(cells.get(cells.size()-1));
+					// }
+					cells.remove(0);// remove the added cell from the list
+				} else {// another cell is present inside the pack find the best fitting one
+					double currentPackScore = serieGiorgio.getParallelo(packIndex).getPackScore();
+					int index = findBestFitCell(cells, currentPackScore);
+					if (index != Integer.MAX_VALUE) {
+						serieGiorgio.getParallelo(packIndex).addCell(cells.get(index), false);// add the cell to the pack ,pack
+																						// score is automatically
+																						// updated
+						cells.remove(index);// remove the added cell from the list
+					} else {
+						System.err.println("FUCK NO BEST MATCH FOUND");
+						return;
+					}
+
+				}
+			}
+		}
+		System.out.println("Pacco calcolato metodo Giorgio: ");
+		serieGiorgio.printParalleli();
+		System.out.println("Max diff tra paralleli: " + serieGiorgio.getMaxDiffParalleli());
+		serieGiorgio.localSearch();
+		serieGiorgio.printParalleli();
+		System.out.println("Max diff tra paralleli: " + serieGiorgio.getMaxDiffParalleli());
+		serieGiorgio.localSearch(true);
+		serieGiorgio.printParalleli();
+		System.out.println("Max diff tra paralleli: " + serieGiorgio.getMaxDiffParalleli());
+		System.out.println();
+
+	}
+
+	private static int findBestFitCell(List<Cell> cells, double score) {
+		score *= -1;// flip the score to equal out the mismatch
+		double bestSkew = Double.MAX_VALUE;
+		if (score > 0) {// start from the top of the list
+			int best = 0;
+			for (int i = 0; i < cells.size(); i++) {// you have reached the end of positive skewed cells
+				if (cells.get(i).getDeviation() < 0) {// you have no other choices than assign it YOU'RE OUT OF CELLS
+					if (i == 0) {
+						return 0;
+					} else {
+						return i - 1;
+					}
+				}
+				double distance = Math.abs(cells.get(i).getDeviation() - score);
+				if (distance < bestSkew) {// search for the best fitting cell
+					best = i;
+					bestSkew = distance;
+				} else {
+					return best; // the way it's order the array you'll always find a positive match UNLESS you
+									// exceded the optimal point
+				}
+			}
+			return best;
+		} else {// start from the last
+			int best = cells.size() - 1;
+			for (int i = cells.size() - 1; i >= 0; i--) {
+				if (cells.get(i).getDeviation() > 0) {// you have reached the end of negative skewed cells
+					if (i == cells.size() - 1) {
+						return i;
+					} else {
+						return i + 1;
+					}
+				}
+				double distance = Math.abs(cells.get(i).getDeviation() - score);
+				if (distance < bestSkew) {// search for the best fitting cell
+					best = i;
+					bestSkew = distance;
+				} else {
+					return best; // the way it's order the array you'll always find a positive match UNLESS you
+									// exceded the optimal point
+				}
+			}
+			return best;
+		}
 	}
 
 	private static Double calcolaMediaParallelo(List<Cell> cells, int p) {
@@ -155,7 +253,7 @@ public class BatteryBalancer {
 //		System.out.println();
 
 		// Ottimizza ulteriormente il bilanciamento (facoltativo)
-		if(calcoloCombinatorio) {
+		if (calcoloCombinatorio) {
 			optimizeBalance(series);
 			printPack(series);
 			System.out.println("Scarto massimo del pacco: " + calcolaScartoMassimoPacco(series));
@@ -166,7 +264,7 @@ public class BatteryBalancer {
 			System.out.println("Capacita con tutti i paralleli in parallelo: " + totParallelCapacity);
 			System.out.println();
 		}
-		
+
 		return series;
 	}
 
@@ -285,15 +383,13 @@ public class BatteryBalancer {
 	 * @return Lo score, con valori più bassi che indicano un miglior bilanciamento.
 	 */
 	private static double calculateBalanceScore(List<List<Cell>> series) {
-		List<Double> listaCapacita = series.stream().map(x->{
-			return x.stream().map(y->y.getCapacity()).collect(Collectors.summingDouble(z->z));
+		List<Double> listaCapacita = series.stream().map(x -> {
+			return x.stream().map(y -> y.getCapacity()).collect(Collectors.summingDouble(z -> z));
 		}).sorted().toList();
-   
 
 //		ritorno il piu grande meno il piu piccolo
 		return listaCapacita.get(listaCapacita.size() - 1) - listaCapacita.get(0);
-		
-		
+
 //		double[] capacities = series.stream().mapToDouble(s -> s.stream().mapToDouble(c -> c.getCapacity()).sum())
 //				.toArray();
 //
